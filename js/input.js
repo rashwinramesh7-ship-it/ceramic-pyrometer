@@ -43,6 +43,14 @@
       return this.justPressed.has("KeyP") || this.justPressed.has("Escape");
     }
 
+    isNodeAPressed() {
+      return this.justPressed.has("Digit1") || this.justPressed.has("KeyQ");
+    }
+
+    isNodeBPressed() {
+      return this.justPressed.has("Digit2") || this.justPressed.has("KeyE");
+    }
+
     clearJustPressed() {
       this.justPressed.clear();
     }

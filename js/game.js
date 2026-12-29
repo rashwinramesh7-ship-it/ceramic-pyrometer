@@ -32,7 +32,18 @@
       this.goal = null;
       this.particles = [];
 
+      // Two-node kiln glaze pyrometer assembly
+      this.pyrometer = {
+        colors: ["#fb923c", "#38bdf8", "#4ade80", "#facc15"],
+        nodeA: 0,
+        nodeB: 1,
+        nodeARect: { x: 710, y: 20, width: 64, height: 48 },
+        nodeBRect: { x: 810, y: 20, width: 64, height: 48 }
+      };
+
       this._loop = this._loop.bind(this);
+      this._onCanvasClick = this._onCanvasClick.bind(this);
+      this.canvas.addEventListener("click", this._onCanvasClick);
     }
 
     init() {
@@ -84,6 +95,37 @@
       this._syncHUD();
     }
 
+    _onCanvasClick(e) {
+      if (this.state !== "playing") return;
+      const rect = this.canvas.getBoundingClientRect();
+      const scaleX = this.canvas.width / rect.width;
+      const scaleY = this.canvas.height / rect.height;
+      const mx = (e.clientX - rect.left) * scaleX;
+      const my = (e.clientY - rect.top) * scaleY;
+
+      const a = this.pyrometer.nodeARect;
+      const b = this.pyrometer.nodeBRect;
+      if (mx >= a.x && mx <= a.x + a.width && my >= a.y && my <= a.y + a.height) {
+        this.cyclePyrometerNode(0);
+      } else if (mx >= b.x && mx <= b.x + b.width && my >= b.y && my <= b.y + b.height) {
+        this.cyclePyrometerNode(1);
+      }
+    }
+
+    cyclePyrometerNode(nodeIndex) {
+      const len = this.pyrometer.colors.length;
+      if (nodeIndex === 0) {
+        this.pyrometer.nodeA = (this.pyrometer.nodeA + 1) % len;
+      } else {
+        this.pyrometer.nodeB = (this.pyrometer.nodeB + 1) % len;
+      }
+      this._syncHUD();
+    }
+
+    isFilamentMatched() {
+      return this.pyrometer.nodeA === this.pyrometer.nodeB;
+    }
+
     _syncHUD() {
       const coinsCollected = this.coins.filter((c) => c.collected).length;
       const totalCoins = this.coins.length || 1;
@@ -99,7 +141,7 @@
         lives: this.lives,
         maxLives: 3,
         zone: zones[this.levelIndex] || `Zone ${this.levelIndex + 1}`,
-        filamentMatched: coinsCollected === totalCoins,
+        filamentMatched: this.isFilamentMatched(),
         windText,
         progressPct
       });
@@ -177,6 +219,8 @@
       }
 
       this.elapsedTime += dt;
+      if (this.input.isNodeAPressed()) this.cyclePyrometerNode(0);
+      if (this.input.isNodeBPressed()) this.cyclePyrometerNode(1);
       this._syncHUD();
       const p = this.player;
 
@@ -308,6 +352,7 @@
         coins: this.coins,
         goal: this.goal,
         particles: this.particles,
+        pyrometer: this.pyrometer,
         allCoinsCollected: this.coins.every((c) => c.collected),
         elapsedTime: this.elapsedTime
       };

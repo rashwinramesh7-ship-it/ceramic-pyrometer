@@ -322,6 +322,52 @@
       }
     }
 
+    drawPyrometer(pyrometer) {
+      if (!pyrometer) return;
+      const ctx = this.ctx;
+      const matched = pyrometer.nodeA === pyrometer.nodeB;
+      const a = pyrometer.nodeARect;
+      const b = pyrometer.nodeBRect;
+
+      ctx.save();
+      // Connecting conduit between Node A and Node B
+      ctx.strokeStyle = matched ? "#4ade80" : "#78350f";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(a.x + a.width, a.y + a.height / 2);
+      ctx.lineTo(b.x, b.y + b.height / 2);
+      ctx.stroke();
+
+      const nodes = [
+        { rect: a, color: pyrometer.colors[pyrometer.nodeA], label: "1/Q" },
+        { rect: b, color: pyrometer.colors[pyrometer.nodeB], label: "2/E" }
+      ];
+
+      for (const n of nodes) {
+        const r = n.rect;
+        // Ceramic housing
+        ctx.fillStyle = "#1c120e";
+        ctx.strokeStyle = matched ? "#4ade80" : "#5c3422";
+        ctx.lineWidth = 2;
+        ctx.fillRect(r.x, r.y, r.width, r.height);
+        ctx.strokeRect(r.x, r.y, r.width, r.height);
+
+        // Glowing colored filament inside quartz tube
+        ctx.fillStyle = n.color;
+        ctx.shadowColor = n.color;
+        ctx.shadowBlur = 12;
+        ctx.fillRect(r.x + 12, r.y + 14, r.width - 24, 10);
+
+        // Keybind label
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#d6c5b8";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(n.label, r.x + r.width / 2, r.y + r.height - 6);
+      }
+      ctx.restore();
+    }
+
     render(state) {
       this.clear(state.elapsedTime);
       this.drawPlatforms(state.platforms);
@@ -330,6 +376,7 @@
       this.drawCoins(state.coins, state.elapsedTime);
       this.drawPlayer(state.player);
       this.drawParticles(state.particles);
+      this.drawPyrometer(state.pyrometer);
       this._drawEmbers(this.ctx, state.elapsedTime);
       this._drawAtmosphericVignette(this.ctx);
     }
