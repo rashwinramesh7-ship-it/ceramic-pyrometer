@@ -32,11 +32,13 @@
       this.goal = null;
       this.particles = [];
 
-      // Two-node kiln glaze pyrometer assembly
+      // Two-node kiln glaze pyrometer assembly (Red, Blue, Yellow, Green)
       this.pyrometer = {
-        colors: ["#fb923c", "#38bdf8", "#4ade80", "#facc15"],
-        nodeA: 0,
-        nodeB: 1,
+        colors: ["#ef4444", "#38bdf8", "#facc15", "#4ade80"],
+        colorNames: ["RED", "BLUE", "YELLOW", "GREEN"],
+        targetColor: 0,
+        nodeA: 1,
+        nodeB: 2,
         nodeARect: { x: 710, y: 20, width: 64, height: 48 },
         nodeBRect: { x: 810, y: 20, width: 64, height: 48 }
       };
@@ -77,6 +79,11 @@
       this.coins = lvl.coins.map((c) => ({ ...c, collected: false }));
       this.goal = { ...lvl.goal };
       this.particles = [];
+
+      // Set a target filament colour for this chamber
+      this.pyrometer.targetColor = index % this.pyrometer.colors.length;
+      this.pyrometer.nodeA = (this.pyrometer.targetColor + 1) % this.pyrometer.colors.length;
+      this.pyrometer.nodeB = (this.pyrometer.targetColor + 2) % this.pyrometer.colors.length;
 
       this.player = {
         x: lvl.spawn.x,
@@ -123,7 +130,10 @@
     }
 
     isFilamentMatched() {
-      return this.pyrometer.nodeA === this.pyrometer.nodeB;
+      return (
+        this.pyrometer.nodeA === this.pyrometer.targetColor &&
+        this.pyrometer.nodeB === this.pyrometer.targetColor
+      );
     }
 
     _syncHUD() {

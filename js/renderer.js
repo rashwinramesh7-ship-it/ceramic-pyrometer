@@ -325,11 +325,35 @@
     drawPyrometer(pyrometer) {
       if (!pyrometer) return;
       const ctx = this.ctx;
-      const matched = pyrometer.nodeA === pyrometer.nodeB;
+      const matched =
+        pyrometer.nodeA === pyrometer.targetColor &&
+        pyrometer.nodeB === pyrometer.nodeB &&
+        pyrometer.nodeB === pyrometer.targetColor;
       const a = pyrometer.nodeARect;
       const b = pyrometer.nodeBRect;
+      const targetHex = pyrometer.colors[pyrometer.targetColor];
+      const targetName = pyrometer.colorNames[pyrometer.targetColor];
 
       ctx.save();
+      // Target filament indicator badge
+      ctx.fillStyle = "#1c120e";
+      ctx.strokeStyle = matched ? "#4ade80" : "#5c3422";
+      ctx.lineWidth = 2;
+      ctx.fillRect(580, 20, 118, 48);
+      ctx.strokeRect(580, 20, 118, 48);
+
+      ctx.fillStyle = "#d6c5b8";
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("TARGET", 639, 34);
+
+      ctx.fillStyle = targetHex;
+      ctx.shadowColor = targetHex;
+      ctx.shadowBlur = 10;
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText(targetName, 639, 54);
+      ctx.shadowBlur = 0;
+
       // Connecting conduit between Node A and Node B
       ctx.strokeStyle = matched ? "#4ade80" : "#78350f";
       ctx.lineWidth = 4;
