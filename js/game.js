@@ -164,11 +164,17 @@
       const coinsCollected = this.coins.filter((c) => c.collected).length;
       const totalCoins = this.coins.length || 1;
       const progressPct = Math.round((coinsCollected / totalCoins) * 100);
-      const zoneInfo = this.zoneTemps[this.levelIndex] || {
+      const lvl = this.levels[this.levelIndex];
+      let zoneInfo = this.zoneTemps[this.levelIndex] || {
         name: `Zone ${this.levelIndex + 1}`,
         base: 820 + this.levelIndex * 140,
         regulated: 900 + this.levelIndex * 140
       };
+      if (lvl && lvl.zones && this.player) {
+        zoneInfo =
+          lvl.zones.find((z) => this.player.x <= z.xMax) ||
+          lvl.zones[lvl.zones.length - 1];
+      }
       const matched = this.isFilamentMatched();
       const targetTemp = matched ? zoneInfo.regulated : zoneInfo.base;
       this.currentZoneTemp += (targetTemp - this.currentZoneTemp) * 0.08;

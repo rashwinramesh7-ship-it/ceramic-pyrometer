@@ -5,6 +5,10 @@
       name: "Level 1: First Steps",
       spawn: { x: 60, y: 420 },
       goal: { x: 820, y: 120, width: 36, height: 50 },
+      zones: [
+        { name: "Bisque Zone", xMax: 450, base: 820, regulated: 900 },
+        { name: "Glaze Zone", xMax: 900, base: 980, regulated: 940 }
+      ],
       platforms: [
         { x: 0, y: 500, width: 900, height: 40 },
         { x: 180, y: 420, width: 150, height: 20 },
