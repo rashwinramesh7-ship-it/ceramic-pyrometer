@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Dash — 2D HTML5 Canvas Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <header id="hud">
+      <div class="hud-item">Level: <span id="hud-level">1</span></div>
+      <div class="hud-item">Coins: <span id="hud-coins">0 / 0</span></div>
+      <div class="hud-item">Score: <span id="hud-score">0</span></div>
+      <div class="hud-item">Lives: <span id="hud-lives">3</span></div>
+    </header>
+
+    <div id="canvas-container">
+      <canvas id="game-canvas" width="900" height="540"></canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <h1 id="overlay-title">NEON DASH</h1>
+          <p id="overlay-subtitle">Collect all coins and reach the portal!</p>
+          <p class="controls-hint">
+            Move: <strong>A / D</strong> or <strong>&larr; / &rarr;</strong> &bull;
+            Jump: <strong>W / &uarr; / Space</strong> &bull;
+            Pause: <strong>P / Esc</strong>
+          </p>
+          <button id="overlay-btn" class="btn">Start Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ordered scripts so the game works both via file:// and http:// in Chrome -->
+  <script defer src="js/input.js"></script>
+  <script defer src="js/collision.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

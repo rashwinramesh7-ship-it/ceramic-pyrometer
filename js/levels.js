@@ -1,0 +1,81 @@
+// Level definitions (900x540 canvas coordinate space)
+(function (global) {
+  const LEVELS = [
+    {
+      name: "Level 1: First Steps",
+      spawn: { x: 60, y: 420 },
+      goal: { x: 820, y: 120, width: 36, height: 50 },
+      platforms: [
+        { x: 0, y: 500, width: 900, height: 40 },
+        { x: 180, y: 420, width: 150, height: 20 },
+        { x: 390, y: 340, width: 150, height: 20 },
+        { x: 600, y: 260, width: 150, height: 20 },
+        { x: 760, y: 170, width: 140, height: 20 }
+      ],
+      hazards: [
+        { x: 360, y: 484, width: 80, height: 16 },
+        { x: 560, y: 484, width: 80, height: 16 }
+      ],
+      coins: [
+        { x: 255, y: 385, radius: 10 },
+        { x: 465, y: 305, radius: 10 },
+        { x: 675, y: 225, radius: 10 },
+        { x: 830, y: 465, radius: 10 }
+      ]
+    },
+    {
+      name: "Level 2: Sky Bridges",
+      spawn: { x: 50, y: 420 },
+      goal: { x: 820, y: 90, width: 36, height: 50 },
+      platforms: [
+        { x: 0, y: 500, width: 220, height: 40 },
+        { x: 280, y: 430, width: 120, height: 20 },
+        { x: 470, y: 360, width: 120, height: 20 },
+        { x: 260, y: 270, width: 130, height: 20 },
+        { x: 470, y: 190, width: 140, height: 20 },
+        { x: 700, y: 140, width: 180, height: 20 }
+      ],
+      hazards: [
+        { x: 220, y: 524, width: 680, height: 16 },
+        { x: 510, y: 174, width: 40, height: 16 }
+      ],
+      coins: [
+        { x: 340, y: 395, radius: 10 },
+        { x: 530, y: 325, radius: 10 },
+        { x: 325, y: 235, radius: 10 },
+        { x: 580, y: 155, radius: 10 },
+        { x: 750, y: 105, radius: 10 }
+      ]
+    },
+    {
+      name: "Level 3: Neon Gauntlet",
+      spawn: { x: 50, y: 420 },
+      goal: { x: 820, y: 80, width: 36, height: 50 },
+      platforms: [
+        { x: 0, y: 500, width: 160, height: 40 },
+        { x: 230, y: 440, width: 100, height: 20 },
+        { x: 410, y: 380, width: 100, height: 20 },
+        { x: 600, y: 320, width: 110, height: 20 },
+        { x: 420, y: 230, width: 110, height: 20 },
+        { x: 210, y: 160, width: 110, height: 20 },
+        { x: 450, y: 130, width: 120, height: 20 },
+        { x: 710, y: 130, width: 170, height: 20 }
+      ],
+      hazards: [
+        { x: 160, y: 524, width: 740, height: 16 },
+        { x: 640, y: 304, width: 32, height: 16 },
+        { x: 495, y: 114, width: 32, height: 16 }
+      ],
+      coins: [
+        { x: 280, y: 405, radius: 10 },
+        { x: 460, y: 345, radius: 10 },
+        { x: 615, y: 285, radius: 10 },
+        { x: 475, y: 195, radius: 10 },
+        { x: 265, y: 125, radius: 10 },
+        { x: 760, y: 95, radius: 10 }
+      ]
+    }
+  ];
+
+  global.LEVELS = LEVELS;
+})(window);
