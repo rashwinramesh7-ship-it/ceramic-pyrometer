@@ -64,6 +64,10 @@
         { x: 330, y: 402, width: 22, height: 28, health: 100 },
         { x: 520, y: 162, width: 22, height: 28, health: 100 },
         { x: 780, y: 112, width: 22, height: 28, health: 100 }
+      ],
+      cracks: [
+        { x: 285, y: 426, width: 24, maxWidth: 110, speed: 10 },
+        { x: 475, y: 186, width: 24, maxWidth: 120, speed: 12 }
       ]
     },
     {

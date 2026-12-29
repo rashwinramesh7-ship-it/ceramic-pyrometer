@@ -205,6 +205,29 @@
       }
     }
 
+    drawCracks(cracks, time) {
+      if (!cracks) return;
+      const ctx = this.ctx;
+      for (const crack of cracks) {
+        const pulse = 0.7 + Math.sin(time * 8) * 0.3;
+        ctx.save();
+        ctx.strokeStyle = `rgba(249, 115, 22, ${pulse})`;
+        ctx.shadowColor = "#ef4444";
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(crack.x, crack.y + 3);
+        const segments = Math.max(2, Math.floor(crack.width / 16));
+        const segW = crack.width / segments;
+        for (let i = 1; i <= segments; i++) {
+          const offset = i % 2 === 0 ? 1 : 5;
+          ctx.lineTo(crack.x + i * segW, crack.y + offset);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     drawHazards(hazards) {
       const ctx = this.ctx;
       ctx.fillStyle = "#ef4444";
@@ -451,6 +474,7 @@
     render(state) {
       this.clear(state.elapsedTime);
       this.drawPlatforms(state.platforms);
+      this.drawCracks(state.cracks, state.elapsedTime);
       this.drawHazards(state.hazards);
       this.drawGoal(state.goal, state.allCoinsCollected, state.elapsedTime);
       this.drawCores(state.cores);

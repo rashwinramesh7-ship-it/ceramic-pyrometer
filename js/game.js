@@ -34,6 +34,7 @@
       this.hazards = [];
       this.coins = [];
       this.cores = [];
+      this.cracks = [];
       this.goal = null;
       this.particles = [];
 
@@ -93,6 +94,7 @@
       this.hazards = lvl.hazards.map((h) => ({ ...h }));
       this.coins = lvl.coins.map((c) => ({ ...c, collected: false }));
       this.cores = (lvl.cores || []).map((c) => ({ ...c, maxHealth: 100 }));
+      this.cracks = (lvl.cracks || []).map((cr) => ({ ...cr, height: 6 }));
       this.goal = { ...lvl.goal };
       this.particles = [];
 
@@ -455,6 +457,28 @@
           }
         }
       }
+      // Update moving thermal cracks: spread over time and damage player or cores
+      for (const crack of this.cracks) {
+        if (crack.width < crack.maxWidth) {
+          crack.width = Math.min(crack.maxWidth, crack.width + crack.speed * dt);
+        }
+        if (global.Collision.rectsOverlap(p, crack)) {
+          this._handlePlayerDeath();
+          this.input.clearJustPressed();
+          return;
+        }
+        for (const core of this.cores) {
+          if (core.health > 0 && global.Collision.rectsOverlap(core, crack)) {
+            core.health = Math.max(0, core.health - 12 * dt);
+            if (core.health <= 0) {
+              this._handlePlayerDeath();
+              this.input.clearJustPressed();
+              return;
+            }
+          }
+        }
+      }
+
       // Update particles
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const pt = this.particles[i];
@@ -476,6 +500,7 @@
         hazards: this.hazards,
         coins: this.coins,
         cores: this.cores,
+        cracks: this.cracks,
         goal: this.goal,
         particles: this.particles,
         pyrometer: this.pyrometer,
