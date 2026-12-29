@@ -11,6 +11,7 @@
       this.wasOverheating = false;
       this.overheatBeepTimer = 0;
       this.tutorialStep = 0;
+      this.regulatedZoneIndex = 0;
 
       this.gravity = 1500;
       this.moveSpeed = 280;
@@ -112,6 +113,7 @@
       const zoneInfo = this.zoneTemps[index] || { base: 820 + index * 140 };
       this.currentZoneTemp = zoneInfo.base;
       this.tutorialStep = index === 0 ? 0 : -1;
+      this.regulatedZoneIndex = 0;
 
       this.player = {
         x: lvl.spawn.x,
@@ -172,6 +174,22 @@
         this._spawnParticles(a.x + a.width / 2, a.y + a.height / 2, "#4ade80", 10);
         this._spawnParticles(b.x + b.width / 2, b.y + b.height / 2, "#4ade80", 10);
         this.sound.playMatch();
+
+        // Advance sequential zone regulation if standing in the next expected zone
+        const lvl = this.levels[this.levelIndex];
+        if (lvl && lvl.zones && this.regulatedZoneIndex < lvl.zones.length && this.player) {
+          const activeIdx = lvl.zones.findIndex((z) => this.player.x <= z.xMax);
+          if (activeIdx === this.regulatedZoneIndex) {
+            this.regulatedZoneIndex += 1;
+            if (this.regulatedZoneIndex < lvl.zones.length) {
+              // Scramble pyrometer for the next zone in the sequence
+              this.pyrometer.targetColor = (this.pyrometer.targetColor + 1) % len;
+              this.pyrometer.nodeA = (this.pyrometer.targetColor + 1) % len;
+              this.pyrometer.nodeB = (this.pyrometer.targetColor + 2) % len;
+              this.pyrometer.nodeC = (this.pyrometer.targetColor + 3) % len;
+            }
+          }
+        }
       } else if (!this.isFilamentMatched()) {
         this.sound.playMismatch();
       }
@@ -395,9 +413,12 @@
       }
 
       // Goal portal check (requires all orbs, regulated kiln zones, and all fragile cores intact)
+      const lvl = this.levels[this.levelIndex];
+      const allZonesRegulated =
+        !lvl.zones || this.regulatedZoneIndex >= lvl.zones.length || this.isFilamentMatched();
       const allCollected = this.coins.every((c) => c.collected);
       const allCoresIntact = this.cores.every((c) => c.health > 0);
-      const portalUnlocked = allCollected && this.isFilamentMatched() && allCoresIntact;
+      const portalUnlocked = allCollected && allZonesRegulated && allCoresIntact;
       if (portalUnlocked && global.Collision.rectsOverlap(p, this.goal)) {
         this.score += 250;
         if (this.levelIndex + 1 < this.levels.length) {
@@ -505,6 +526,9 @@
         particles: this.particles,
         pyrometer: this.pyrometer,
         tutorialStep: this.tutorialStep,
+        zoneProgress: this.levels[this.levelIndex].zones
+          ? `${this.regulatedZoneIndex}/${this.levels[this.levelIndex].zones.length}`
+          : null,
         isOverheating: this.currentZoneTemp > 950,
         allCoinsCollected: this.coins.every((c) => c.collected) && this.isFilamentMatched(),
         elapsedTime: this.elapsedTime

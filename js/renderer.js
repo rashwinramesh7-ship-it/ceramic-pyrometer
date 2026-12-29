@@ -483,6 +483,20 @@
       this.drawParticles(state.particles);
       this.drawPyrometer(state.pyrometer);
       this.drawTutorial(state.tutorialStep);
+      if (state.zoneProgress && state.tutorialStep < 0) {
+        this.ctx.save();
+        this.ctx.fillStyle = "rgba(20, 12, 8, 0.85)";
+        this.ctx.strokeStyle = "#fb923c";
+        this.ctx.lineWidth = 1.5;
+        this.ctx.fillRect(16, 18, 210, 30);
+        this.ctx.strokeRect(16, 18, 210, 30);
+        this.ctx.fillStyle = "#fed7aa";
+        this.ctx.font = "bold 12px sans-serif";
+        this.ctx.textAlign = "left";
+        this.ctx.textBaseline = "middle";
+        this.ctx.fillText(`Zones Regulated: ${state.zoneProgress}`, 28, 33);
+        this.ctx.restore();
+      }
       this._drawEmbers(this.ctx, state.elapsedTime);
       this._drawAtmosphericVignette(this.ctx);
 
