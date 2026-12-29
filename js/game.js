@@ -375,9 +375,10 @@
         }
       }
 
-      // Goal portal check (requires all orbs collected AND filaments matched)
+      // Goal portal check (requires all orbs, regulated kiln zones, and all fragile cores intact)
       const allCollected = this.coins.every((c) => c.collected);
-      const portalUnlocked = allCollected && this.isFilamentMatched();
+      const allCoresIntact = this.cores.every((c) => c.health > 0);
+      const portalUnlocked = allCollected && this.isFilamentMatched() && allCoresIntact;
       if (portalUnlocked && global.Collision.rectsOverlap(p, this.goal)) {
         this.score += 250;
         if (this.levelIndex + 1 < this.levels.length) {
@@ -428,6 +429,11 @@
             }
             if (prevHealth > 30 && core.health <= 30) {
               this.sound.playCoreDamaged();
+            }
+            if (core.health <= 0) {
+              this._handlePlayerDeath();
+              this.input.clearJustPressed();
+              return;
             }
           }
         }
