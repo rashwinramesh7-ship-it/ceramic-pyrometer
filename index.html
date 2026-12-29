@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neon Dash — 2D HTML5 Canvas Game</title>
+  <title>Kiln-Glaze Pyrometer — 2D HTML5 Canvas Game</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -20,14 +20,53 @@
 
       <div id="overlay" class="overlay">
         <div class="overlay-card">
-          <h1 id="overlay-title">NEON DASH</h1>
-          <p id="overlay-subtitle">Collect all coins and reach the portal!</p>
-          <p class="controls-hint">
-            Move: <strong>A / D</strong> or <strong>&larr; / &rarr;</strong> &bull;
-            Jump: <strong>W / &uarr; / Space</strong> &bull;
-            Pause: <strong>P / Esc</strong>
-          </p>
-          <button id="overlay-btn" class="btn">Start Game</button>
+          <h1 id="overlay-title">KILN-GLAZE PYROMETER</h1>
+          <p id="overlay-subtitle">Navigate the pottery kiln, collect glaze orbs, and reach the exit portal.</p>
+
+          <!-- Main Menu Buttons -->
+          <div id="menu-main" class="menu-section">
+            <button id="btn-play" class="btn btn-primary">Play</button>
+            <button id="btn-levels" class="btn btn-secondary">Level Selection</button>
+            <button id="btn-howto" class="btn btn-secondary">How to Play</button>
+            <button id="btn-sound" class="btn btn-secondary">Sound Settings</button>
+            <button id="btn-restart" class="btn btn-ghost hidden">Restart Level</button>
+            <button id="btn-exit" class="btn btn-ghost hidden">Exit to Main Menu</button>
+          </div>
+
+          <!-- Level Selection Panel -->
+          <div id="menu-levels" class="menu-section hidden">
+            <h2 class="panel-heading">Select Level</h2>
+            <div id="level-list" class="level-grid"></div>
+            <button class="btn btn-ghost btn-back">Back</button>
+          </div>
+
+          <!-- How to Play Panel -->
+          <div id="menu-howto" class="menu-section hidden">
+            <h2 class="panel-heading">How to Play</h2>
+            <div class="controls-hint">
+              <p><strong>Move:</strong> A / D or &larr; / &rarr;</p>
+              <p><strong>Jump:</strong> W / &uarr; / Space</p>
+              <p><strong>Pause:</strong> P / Esc</p>
+              <p>Collect all glowing orbs in the kiln chamber to unlock the green exit portal. Avoid the red spike hazards!</p>
+            </div>
+            <button class="btn btn-ghost btn-back">Back</button>
+          </div>
+
+          <!-- Sound Settings Panel -->
+          <div id="menu-sound" class="menu-section hidden">
+            <h2 class="panel-heading">Sound Settings</h2>
+            <div class="settings-box">
+              <label class="setting-row">
+                <span>Sound Effects</span>
+                <input type="checkbox" id="sound-mute-toggle" checked />
+              </label>
+              <label class="setting-row">
+                <span>Volume</span>
+                <input type="range" id="sound-volume" min="0" max="100" value="70" />
+              </label>
+            </div>
+            <button class="btn btn-ghost btn-back">Back</button>
+          </div>
         </div>
       </div>
     </div>

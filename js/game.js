@@ -30,21 +30,24 @@
     }
 
     init() {
+      this.ui.populateLevels(this.levels, (index) => this.start(index));
       this.loadLevel(0);
       this.renderer.render(this._getRenderState());
-      this.ui.showOverlay(
-        "NEON DASH",
-        "Collect all coins and reach the green portal!",
-        "Start Game",
-        () => this.start()
-      );
+      this.showMenu();
       requestAnimationFrame(this._loop);
     }
 
-    start() {
+    showMenu() {
+      this.state = "menu";
+      this.ui.showMainMenu({
+        onPlay: () => this.start(0)
+      });
+    }
+
+    start(levelIndex = 0) {
       this.score = 0;
       this.lives = 3;
-      this.loadLevel(0);
+      this.loadLevel(levelIndex);
       this.state = "playing";
       this.ui.hideOverlay();
     }
@@ -112,12 +115,13 @@
 
       if (this.lives <= 0) {
         this.state = "gameover";
-        this.ui.showOverlay(
-          "GAME OVER",
-          `Final Score: ${this.score}`,
-          "Play Again",
-          () => this.start()
-        );
+        this.ui.showOverlay({
+          title: "GAME OVER",
+          subtitle: `Final Score: ${this.score}`,
+          primaryText: "Play Again",
+          onPrimary: () => this.start(this.levelIndex),
+          onExit: () => this.showMenu()
+        });
       } else {
         const spawn = this.levels[this.levelIndex].spawn;
         this.player.x = spawn.x;
@@ -131,9 +135,16 @@
       if (this.input.isPausePressed()) {
         if (this.state === "playing") {
           this.state = "paused";
-          this.ui.showOverlay("PAUSED", "Take a breather.", "Resume", () => {
-            this.state = "playing";
-            this.ui.hideOverlay();
+          this.ui.showOverlay({
+            title: "PAUSED",
+            subtitle: "Kiln chamber paused.",
+            primaryText: "Resume",
+            onPrimary: () => {
+              this.state = "playing";
+              this.ui.hideOverlay();
+            },
+            onRestart: () => this.start(this.levelIndex),
+            onExit: () => this.showMenu()
           });
         } else if (this.state === "paused") {
           this.state = "playing";
@@ -215,12 +226,13 @@
         } else {
           this.state = "victory";
           this._syncHUD();
-          this.ui.showOverlay(
-            "YOU WIN!",
-            `All levels cleared! Final Score: ${this.score}`,
-            "Play Again",
-            () => this.start()
-          );
+          this.ui.showOverlay({
+            title: "YOU WIN!",
+            subtitle: `All kiln chambers cleared! Final Score: ${this.score}`,
+            primaryText: "Play Again",
+            onPrimary: () => this.start(0),
+            onExit: () => this.showMenu()
+          });
         }
       }
 
