@@ -429,6 +429,15 @@
       this.drawPyrometer(state.pyrometer);
       this._drawEmbers(this.ctx, state.elapsedTime);
       this._drawAtmosphericVignette(this.ctx);
+
+      if (state.isOverheating) {
+        const pulse = 0.15 + Math.abs(Math.sin(state.elapsedTime * 5)) * 0.2;
+        this.ctx.save();
+        this.ctx.strokeStyle = `rgba(239, 68, 68, ${pulse + 0.4})`;
+        this.ctx.lineWidth = 8;
+        this.ctx.strokeRect(4, 4, this.width - 8, this.height - 8);
+        this.ctx.restore();
+      }
     }
   }
 

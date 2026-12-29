@@ -6,7 +6,10 @@
       this.input = input;
       this.renderer = renderer;
       this.ui = ui;
+      this.sound = new global.SoundFX(ui);
       this.levels = levels;
+      this.wasOverheating = false;
+      this.overheatBeepTimer = 0;
 
       this.gravity = 1500;
       this.moveSpeed = 280;
@@ -143,6 +146,9 @@
         const b = this.pyrometer.nodeBRect;
         this._spawnParticles(a.x + a.width / 2, a.y + a.height / 2, "#4ade80", 10);
         this._spawnParticles(b.x + b.width / 2, b.y + b.height / 2, "#4ade80", 10);
+        this.sound.playMatch();
+      } else if (!this.isFilamentMatched()) {
+        this.sound.playMismatch();
       }
       this._syncHUD();
     }
@@ -367,12 +373,38 @@
 
       // Update fragile ceramic cores: melt if temperature exceeds safe limit
       const safeLimit = 950;
-      if (this.currentZoneTemp > safeLimit && this.cores.length > 0) {
+      const isOverheating = this.currentZoneTemp > safeLimit;
+
+      if (isOverheating && !this.wasOverheating) {
+        this.sound.playOverheat();
+      } else if (!isOverheating && this.wasOverheating) {
+        this.sound.playSafeTemp();
+      }
+      this.wasOverheating = isOverheating;
+
+      if (isOverheating) {
+        this.overheatBeepTimer += dt;
+        if (this.overheatBeepTimer >= 1.5) {
+          this.overheatBeepTimer = 0;
+          this.sound.playOverheat();
+        }
+      } else {
+        this.overheatBeepTimer = 0;
+      }
+
+      if (isOverheating && this.cores.length > 0) {
         const excess = this.currentZoneTemp - safeLimit;
         const meltRate = 2 + excess * 0.04;
         for (const core of this.cores) {
           if (core.health > 0) {
+            const prevHealth = core.health;
             core.health = Math.max(0, core.health - meltRate * dt);
+            if (Math.random() < 0.12) {
+              this._spawnParticles(core.x + core.width / 2, core.y, "#ef4444", 1);
+            }
+            if (prevHealth > 30 && core.health <= 30) {
+              this.sound.playCoreDamaged();
+            }
           }
         }
       }
@@ -400,6 +432,7 @@
         goal: this.goal,
         particles: this.particles,
         pyrometer: this.pyrometer,
+        isOverheating: this.currentZoneTemp > 950,
         allCoinsCollected: this.coins.every((c) => c.collected),
         elapsedTime: this.elapsedTime
       };
