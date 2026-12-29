@@ -43,6 +43,13 @@
         nodeBRect: { x: 810, y: 20, width: 64, height: 48 }
       };
 
+      // Kiln zone temperature regulation state
+      this.zoneTemps = [
+        { name: "Bisque Zone", base: 820, regulated: 900 },
+        { name: "Glaze Zone", base: 960, regulated: 1050 },
+        { name: "Sintering Zone", base: 1100, regulated: 1220 }
+      ];
+      this.currentZoneTemp = 820;
       this._loop = this._loop.bind(this);
       this._onCanvasClick = this._onCanvasClick.bind(this);
       this.canvas.addEventListener("click", this._onCanvasClick);
@@ -84,6 +91,8 @@
       this.pyrometer.targetColor = index % this.pyrometer.colors.length;
       this.pyrometer.nodeA = (this.pyrometer.targetColor + 1) % this.pyrometer.colors.length;
       this.pyrometer.nodeB = (this.pyrometer.targetColor + 2) % this.pyrometer.colors.length;
+      const zoneInfo = this.zoneTemps[index] || { base: 820 + index * 140 };
+      this.currentZoneTemp = zoneInfo.base;
 
       this.player = {
         x: lvl.spawn.x,
@@ -120,11 +129,18 @@
     }
 
     cyclePyrometerNode(nodeIndex) {
+      const wasMatched = this.isFilamentMatched();
       const len = this.pyrometer.colors.length;
       if (nodeIndex === 0) {
         this.pyrometer.nodeA = (this.pyrometer.nodeA + 1) % len;
       } else {
         this.pyrometer.nodeB = (this.pyrometer.nodeB + 1) % len;
+      }
+      if (!wasMatched && this.isFilamentMatched()) {
+        const a = this.pyrometer.nodeARect;
+        const b = this.pyrometer.nodeBRect;
+        this._spawnParticles(a.x + a.width / 2, a.y + a.height / 2, "#4ade80", 10);
+        this._spawnParticles(b.x + b.width / 2, b.y + b.height / 2, "#4ade80", 10);
       }
       this._syncHUD();
     }
@@ -140,18 +156,25 @@
       const coinsCollected = this.coins.filter((c) => c.collected).length;
       const totalCoins = this.coins.length || 1;
       const progressPct = Math.round((coinsCollected / totalCoins) * 100);
-      const zones = ["Bisque Zone", "Glaze Zone", "Sintering Zone"];
-      const baseTemp = 820 + this.levelIndex * 140;
-      const tempJitter = Math.sin(this.elapsedTime * 2) * 8;
+      const zoneInfo = this.zoneTemps[this.levelIndex] || {
+        name: `Zone ${this.levelIndex + 1}`,
+        base: 820 + this.levelIndex * 140,
+        regulated: 900 + this.levelIndex * 140
+      };
+      const matched = this.isFilamentMatched();
+      const targetTemp = matched ? zoneInfo.regulated : zoneInfo.base;
+      this.currentZoneTemp += (targetTemp - this.currentZoneTemp) * 0.08;
+
+      const tempJitter = Math.sin(this.elapsedTime * 2) * (matched ? 2 : 8);
       const windVal = Math.round(Math.sin(this.elapsedTime * 0.8) * 12);
       const windText = windVal === 0 ? "Calm" : `${windVal > 0 ? "→" : "←"} ${Math.abs(windVal)} km/h`;
 
       this.ui.updateHUD({
-        temperature: baseTemp + tempJitter,
+        temperature: this.currentZoneTemp + tempJitter,
         lives: this.lives,
         maxLives: 3,
-        zone: zones[this.levelIndex] || `Zone ${this.levelIndex + 1}`,
-        filamentMatched: this.isFilamentMatched(),
+        zone: zoneInfo.name,
+        filamentMatched: matched,
         windText,
         progressPct
       });
