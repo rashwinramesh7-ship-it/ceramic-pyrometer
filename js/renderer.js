@@ -352,10 +352,11 @@
       const ctx = this.ctx;
       const matched =
         pyrometer.nodeA === pyrometer.targetColor &&
-        pyrometer.nodeB === pyrometer.nodeB &&
-        pyrometer.nodeB === pyrometer.targetColor;
+        pyrometer.nodeB === pyrometer.targetColor &&
+        (pyrometer.activeNodes < 3 || pyrometer.nodeC === pyrometer.targetColor);
       const a = pyrometer.nodeARect;
       const b = pyrometer.nodeBRect;
+      const c = pyrometer.nodeCRect;
       const targetHex = pyrometer.colors[pyrometer.targetColor];
       const targetName = pyrometer.colorNames[pyrometer.targetColor];
 
@@ -391,6 +392,9 @@
         { rect: a, color: pyrometer.colors[pyrometer.nodeA], label: "1/Q" },
         { rect: b, color: pyrometer.colors[pyrometer.nodeB], label: "2/E" }
       ];
+      if (pyrometer.activeNodes >= 3) {
+        nodes.push({ rect: c, color: pyrometer.colors[pyrometer.nodeC], label: "3/R" });
+      }
 
       for (const n of nodes) {
         const r = n.rect;

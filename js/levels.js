@@ -35,6 +35,12 @@
       name: "Level 2: Sky Bridges",
       spawn: { x: 50, y: 420 },
       goal: { x: 820, y: 90, width: 36, height: 50 },
+      pyrometerNodes: 3,
+      zones: [
+        { name: "Bisque Zone", xMax: 300, base: 860, regulated: 900 },
+        { name: "Glaze Zone", xMax: 600, base: 1010, regulated: 940 },
+        { name: "Sintering Zone", xMax: 900, base: 1140, regulated: 945 }
+      ],
       platforms: [
         { x: 0, y: 500, width: 220, height: 40 },
         { x: 280, y: 430, width: 120, height: 20 },
@@ -56,7 +62,8 @@
       ],
       cores: [
         { x: 330, y: 402, width: 22, height: 28, health: 100 },
-        { x: 520, y: 162, width: 22, height: 28, health: 100 }
+        { x: 520, y: 162, width: 22, height: 28, health: 100 },
+        { x: 780, y: 112, width: 22, height: 28, health: 100 }
       ]
     },
     {

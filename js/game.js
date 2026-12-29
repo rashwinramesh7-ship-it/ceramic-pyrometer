@@ -42,10 +42,13 @@
         colors: ["#ef4444", "#38bdf8", "#facc15", "#4ade80"],
         colorNames: ["RED", "BLUE", "YELLOW", "GREEN"],
         targetColor: 0,
+        activeNodes: 2,
         nodeA: 1,
         nodeB: 2,
-        nodeARect: { x: 710, y: 20, width: 64, height: 48 },
-        nodeBRect: { x: 810, y: 20, width: 64, height: 48 }
+        nodeC: 3,
+        nodeARect: { x: 640, y: 20, width: 58, height: 48 },
+        nodeBRect: { x: 720, y: 20, width: 58, height: 48 },
+        nodeCRect: { x: 800, y: 20, width: 58, height: 48 }
       };
 
       // Kiln zone temperature regulation state
@@ -94,6 +97,7 @@
       this.particles = [];
 
       // Set a target filament colour for this chamber (Level 1 starts with Node A already matched!)
+      this.pyrometer.activeNodes = lvl.pyrometerNodes || 2;
       this.pyrometer.targetColor = index % this.pyrometer.colors.length;
       if (index === 0) {
         this.pyrometer.nodeA = 0;
@@ -101,6 +105,7 @@
       } else {
         this.pyrometer.nodeA = (this.pyrometer.targetColor + 1) % this.pyrometer.colors.length;
         this.pyrometer.nodeB = (this.pyrometer.targetColor + 2) % this.pyrometer.colors.length;
+        this.pyrometer.nodeC = (this.pyrometer.targetColor + 3) % this.pyrometer.colors.length;
       }
       const zoneInfo = this.zoneTemps[index] || { base: 820 + index * 140 };
       this.currentZoneTemp = zoneInfo.base;
@@ -133,10 +138,16 @@
 
       const a = this.pyrometer.nodeARect;
       const b = this.pyrometer.nodeBRect;
+      const c = this.pyrometer.nodeCRect;
       if (mx >= a.x && mx <= a.x + a.width && my >= a.y && my <= a.y + a.height) {
         this.cyclePyrometerNode(0);
       } else if (mx >= b.x && mx <= b.x + b.width && my >= b.y && my <= b.y + b.height) {
         this.cyclePyrometerNode(1);
+      } else if (
+        this.pyrometer.activeNodes >= 3 &&
+        mx >= c.x && mx <= c.x + c.width && my >= c.y && my <= c.y + c.height
+      ) {
+        this.cyclePyrometerNode(2);
       }
     }
 
@@ -148,8 +159,10 @@
       const len = this.pyrometer.colors.length;
       if (nodeIndex === 0) {
         this.pyrometer.nodeA = (this.pyrometer.nodeA + 1) % len;
-      } else {
+      } else if (nodeIndex === 1) {
         this.pyrometer.nodeB = (this.pyrometer.nodeB + 1) % len;
+      } else {
+        this.pyrometer.nodeC = (this.pyrometer.nodeC + 1) % len;
       }
       if (!wasMatched && this.isFilamentMatched()) {
         const a = this.pyrometer.nodeARect;
@@ -164,10 +177,13 @@
     }
 
     isFilamentMatched() {
-      return (
+      const ab =
         this.pyrometer.nodeA === this.pyrometer.targetColor &&
-        this.pyrometer.nodeB === this.pyrometer.targetColor
-      );
+        this.pyrometer.nodeB === this.pyrometer.targetColor;
+      if (this.pyrometer.activeNodes >= 3) {
+        return ab && this.pyrometer.nodeC === this.pyrometer.targetColor;
+      }
+      return ab;
     }
 
     _syncHUD() {
@@ -278,6 +294,7 @@
       this.elapsedTime += dt;
       if (this.input.isNodeAPressed()) this.cyclePyrometerNode(0);
       if (this.input.isNodeBPressed()) this.cyclePyrometerNode(1);
+      if (this.pyrometer.activeNodes >= 3 && this.input.isNodeCPressed()) this.cyclePyrometerNode(2);
       if (this.tutorialStep === 0 && (this.input.isLeft() || this.input.isRight() || this.input.isJumpPressed())) {
         this.tutorialStep = 1;
       }

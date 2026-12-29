@@ -51,6 +51,10 @@
       return this.justPressed.has("Digit2") || this.justPressed.has("KeyE");
     }
 
+    isNodeCPressed() {
+      return this.justPressed.has("Digit3") || this.justPressed.has("KeyR");
+    }
+
     clearJustPressed() {
       this.justPressed.clear();
     }
