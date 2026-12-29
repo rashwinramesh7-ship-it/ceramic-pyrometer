@@ -93,10 +93,15 @@
       this.goal = { ...lvl.goal };
       this.particles = [];
 
-      // Set a target filament colour for this chamber
+      // Set a target filament colour for this chamber (Level 1 starts with Node A already matched!)
       this.pyrometer.targetColor = index % this.pyrometer.colors.length;
-      this.pyrometer.nodeA = (this.pyrometer.targetColor + 1) % this.pyrometer.colors.length;
-      this.pyrometer.nodeB = (this.pyrometer.targetColor + 2) % this.pyrometer.colors.length;
+      if (index === 0) {
+        this.pyrometer.nodeA = 0;
+        this.pyrometer.nodeB = 3;
+      } else {
+        this.pyrometer.nodeA = (this.pyrometer.targetColor + 1) % this.pyrometer.colors.length;
+        this.pyrometer.nodeB = (this.pyrometer.targetColor + 2) % this.pyrometer.colors.length;
+      }
       const zoneInfo = this.zoneTemps[index] || { base: 820 + index * 140 };
       this.currentZoneTemp = zoneInfo.base;
       this.tutorialStep = index === 0 ? 0 : -1;
@@ -370,9 +375,10 @@
         }
       }
 
-      // Goal portal check
+      // Goal portal check (requires all orbs collected AND filaments matched)
       const allCollected = this.coins.every((c) => c.collected);
-      if (allCollected && global.Collision.rectsOverlap(p, this.goal)) {
+      const portalUnlocked = allCollected && this.isFilamentMatched();
+      if (portalUnlocked && global.Collision.rectsOverlap(p, this.goal)) {
         this.score += 250;
         if (this.levelIndex + 1 < this.levels.length) {
           this.loadLevel(this.levelIndex + 1);
@@ -452,7 +458,7 @@
         pyrometer: this.pyrometer,
         tutorialStep: this.tutorialStep,
         isOverheating: this.currentZoneTemp > 950,
-        allCoinsCollected: this.coins.every((c) => c.collected),
+        allCoinsCollected: this.coins.every((c) => c.collected) && this.isFilamentMatched(),
         elapsedTime: this.elapsedTime
       };
     }
