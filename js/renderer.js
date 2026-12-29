@@ -265,18 +265,49 @@
 
     drawPlayer(player) {
       const ctx = this.ctx;
+      const cx = player.x + player.width / 2;
+      const legSwing = player.onGround ? Math.sin(player.walkCycle) * 4 : 3;
+
       ctx.save();
-      ctx.fillStyle = "#38bdf8";
-      ctx.shadowColor = "#38bdf8";
-      ctx.shadowBlur = 12;
-      ctx.fillRect(player.x, player.y, player.width, player.height);
+
+      // Boots / legs
+      ctx.fillStyle = "#451a03";
+      ctx.fillRect(player.x + 5, player.y + player.height - 8 + (legSwing > 0 ? -2 : 0), 7, 8);
+      ctx.fillRect(player.x + player.width - 12, player.y + player.height - 8 + (legSwing < 0 ? -2 : 0), 7, 8);
+
+      // Explorer coat / body
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(player.x + 3, player.y + 13, player.width - 6, player.height - 20);
+
+      // Satchel strap
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(player.x + 5, player.y + 15, player.width - 10, 4);
+
+      // Head
+      ctx.fillStyle = "#fde68a";
+      ctx.fillRect(player.x + 5, player.y + 4, player.width - 10, 11);
+
+      // Explorer helmet / brim
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(player.x + 2, player.y + 2, player.width - 4, 5);
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(player.x + 5, player.y - 2, player.width - 10, 5);
+
+      // Headlamp glow
+      const lampX = player.facing >= 0 ? player.x + player.width - 4 : player.x + 4;
+      ctx.fillStyle = "#fef08a";
+      ctx.shadowColor = "#facc15";
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(lampX, player.y + 3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
 
       // Eyes
       ctx.shadowBlur = 0;
       ctx.fillStyle = "#0f172a";
-      const eyeOffsetX = player.facing >= 0 ? 16 : 6;
-      ctx.fillRect(player.x + eyeOffsetX, player.y + 8, 4, 6);
-      ctx.fillRect(player.x + eyeOffsetX + 6, player.y + 8, 4, 6);
+      const eyeX = player.facing >= 0 ? player.x + 15 : player.x + 7;
+      ctx.fillRect(eyeX, player.y + 8, 3, 4);
+
       ctx.restore();
     }
 

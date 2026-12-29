@@ -10,7 +10,13 @@
 
       this.gravity = 1500;
       this.moveSpeed = 280;
+      this.groundAccel = 2200;
+      this.groundDecel = 2000;
+      this.airAccel = 1500;
+      this.airDecel = 600;
       this.jumpForce = -560;
+      this.coyoteTimeMax = 0.1;
+      this.jumpBufferMax = 0.1;
 
       this.state = "menu"; // menu | playing | paused | gameover | victory
       this.levelIndex = 0;
@@ -69,7 +75,10 @@
         vx: 0,
         vy: 0,
         onGround: false,
-        facing: 1
+        facing: 1,
+        coyoteTimer: 0,
+        jumpBufferTimer: 0,
+        walkCycle: 0
       };
 
       this._syncHUD();
@@ -160,22 +169,52 @@
       this.elapsedTime += dt;
       const p = this.player;
 
-      // Horizontal movement
-      p.vx = 0;
-      if (this.input.isLeft()) {
-        p.vx = -this.moveSpeed;
-        p.facing = -1;
-      }
-      if (this.input.isRight()) {
-        p.vx = this.moveSpeed;
-        p.facing = 1;
+      // Smooth horizontal movement with acceleration & deceleration
+      let moveDir = 0;
+      if (this.input.isLeft()) moveDir -= 1;
+      if (this.input.isRight()) moveDir += 1;
+
+      if (moveDir !== 0) {
+        p.facing = moveDir;
+        const accel = p.onGround ? this.groundAccel : this.airAccel;
+        p.vx += moveDir * accel * dt;
+        if (Math.abs(p.vx) > this.moveSpeed) {
+          p.vx = moveDir * this.moveSpeed;
+        }
+      } else {
+        const decel = p.onGround ? this.groundDecel : this.airDecel;
+        if (Math.abs(p.vx) <= decel * dt) {
+          p.vx = 0;
+        } else {
+          p.vx -= Math.sign(p.vx) * decel * dt;
+        }
       }
 
-      // Jump
-      if (this.input.isJumpPressed() && p.onGround) {
+      // Coyote time & jump buffering
+      if (p.onGround) {
+        p.coyoteTimer = this.coyoteTimeMax;
+      } else {
+        p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
+      }
+
+      if (this.input.isJumpPressed()) {
+        p.jumpBufferTimer = this.jumpBufferMax;
+      } else {
+        p.jumpBufferTimer = Math.max(0, p.jumpBufferTimer - dt);
+      }
+
+      if (p.jumpBufferTimer > 0 && p.coyoteTimer > 0) {
         p.vy = this.jumpForce;
         p.onGround = false;
-        this._spawnParticles(p.x + p.width / 2, p.y + p.height, "#38bdf8", 6);
+        p.coyoteTimer = 0;
+        p.jumpBufferTimer = 0;
+        this._spawnParticles(p.x + p.width / 2, p.y + p.height, "#fb923c", 6);
+      }
+
+      if (p.onGround && Math.abs(p.vx) > 20) {
+        p.walkCycle += dt * 14;
+      } else {
+        p.walkCycle = 0;
       }
 
       // Gravity
