@@ -417,6 +417,33 @@
       ctx.restore();
     }
 
+    drawTutorial(step) {
+      if (step === undefined || step < 0) return;
+      const messages = [
+        "Step 1/4: Move with A/D or ←/→ and Jump with W/↑/Space.",
+        "Step 2/4: Select filaments! Press 1/Q (Node A) or 2/E (Node B), or click the nodes.",
+        "Step 3/4: Match both nodes to the TARGET colour to regulate kiln temperature!",
+        "Step 4/4: Temperature regulated! Collect all orbs and reach the green portal."
+      ];
+      const text = messages[step];
+      if (!text) return;
+
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.fillStyle = "rgba(20, 12, 8, 0.85)";
+      ctx.strokeStyle = "#fb923c";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(16, 18, 540, 34);
+      ctx.strokeRect(16, 18, 540, 34);
+
+      ctx.fillStyle = "#fed7aa";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 28, 35);
+      ctx.restore();
+    }
+
     render(state) {
       this.clear(state.elapsedTime);
       this.drawPlatforms(state.platforms);
@@ -427,6 +454,7 @@
       this.drawPlayer(state.player);
       this.drawParticles(state.particles);
       this.drawPyrometer(state.pyrometer);
+      this.drawTutorial(state.tutorialStep);
       this._drawEmbers(this.ctx, state.elapsedTime);
       this._drawAtmosphericVignette(this.ctx);
 

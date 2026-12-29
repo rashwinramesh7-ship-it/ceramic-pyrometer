@@ -10,6 +10,7 @@
       this.levels = levels;
       this.wasOverheating = false;
       this.overheatBeepTimer = 0;
+      this.tutorialStep = 0;
 
       this.gravity = 1500;
       this.moveSpeed = 280;
@@ -98,6 +99,7 @@
       this.pyrometer.nodeB = (this.pyrometer.targetColor + 2) % this.pyrometer.colors.length;
       const zoneInfo = this.zoneTemps[index] || { base: 820 + index * 140 };
       this.currentZoneTemp = zoneInfo.base;
+      this.tutorialStep = index === 0 ? 0 : -1;
 
       this.player = {
         x: lvl.spawn.x,
@@ -134,6 +136,9 @@
     }
 
     cyclePyrometerNode(nodeIndex) {
+      if (this.tutorialStep === 1) {
+        this.tutorialStep = 2;
+      }
       const wasMatched = this.isFilamentMatched();
       const len = this.pyrometer.colors.length;
       if (nodeIndex === 0) {
@@ -267,6 +272,13 @@
 
       this.elapsedTime += dt;
       if (this.input.isNodeAPressed()) this.cyclePyrometerNode(0);
+      if (this.input.isNodeBPressed()) this.cyclePyrometerNode(1);
+      if (this.tutorialStep === 0 && (this.input.isLeft() || this.input.isRight() || this.input.isJumpPressed())) {
+        this.tutorialStep = 1;
+      }
+      if (this.tutorialStep === 2 && this.isFilamentMatched()) {
+        this.tutorialStep = 3;
+      }
       if (this.input.isNodeBPressed()) this.cyclePyrometerNode(1);
       this._syncHUD();
       const p = this.player;
@@ -438,6 +450,7 @@
         goal: this.goal,
         particles: this.particles,
         pyrometer: this.pyrometer,
+        tutorialStep: this.tutorialStep,
         isOverheating: this.currentZoneTemp > 950,
         allCoinsCollected: this.coins.every((c) => c.collected),
         elapsedTime: this.elapsedTime
