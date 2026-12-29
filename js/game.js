@@ -36,6 +36,7 @@
       this.coins = [];
       this.cores = [];
       this.cracks = [];
+      this.stabilizer = null;
       this.goal = null;
       this.particles = [];
 
@@ -48,9 +49,11 @@
         nodeA: 1,
         nodeB: 2,
         nodeC: 3,
-        nodeARect: { x: 640, y: 20, width: 58, height: 48 },
-        nodeBRect: { x: 720, y: 20, width: 58, height: 48 },
-        nodeCRect: { x: 800, y: 20, width: 58, height: 48 }
+        nodeD: 0,
+        nodeARect: { x: 610, y: 20, width: 54, height: 48 },
+        nodeBRect: { x: 680, y: 20, width: 54, height: 48 },
+        nodeCRect: { x: 750, y: 20, width: 54, height: 48 },
+        nodeDRect: { x: 820, y: 20, width: 54, height: 48 }
       };
 
       // Kiln zone temperature regulation state
@@ -96,6 +99,7 @@
       this.coins = lvl.coins.map((c) => ({ ...c, collected: false }));
       this.cores = (lvl.cores || []).map((c) => ({ ...c, maxHealth: 100 }));
       this.cracks = (lvl.cracks || []).map((cr) => ({ ...cr, height: 6 }));
+      this.stabilizer = lvl.stabilizer ? { ...lvl.stabilizer, activated: false } : null;
       this.goal = { ...lvl.goal };
       this.particles = [];
 
@@ -109,6 +113,7 @@
         this.pyrometer.nodeA = (this.pyrometer.targetColor + 1) % this.pyrometer.colors.length;
         this.pyrometer.nodeB = (this.pyrometer.targetColor + 2) % this.pyrometer.colors.length;
         this.pyrometer.nodeC = (this.pyrometer.targetColor + 3) % this.pyrometer.colors.length;
+        this.pyrometer.nodeD = (this.pyrometer.targetColor + 1) % this.pyrometer.colors.length;
       }
       const zoneInfo = this.zoneTemps[index] || { base: 820 + index * 140 };
       this.currentZoneTemp = zoneInfo.base;
@@ -143,6 +148,7 @@
       const a = this.pyrometer.nodeARect;
       const b = this.pyrometer.nodeBRect;
       const c = this.pyrometer.nodeCRect;
+      const d = this.pyrometer.nodeDRect;
       if (mx >= a.x && mx <= a.x + a.width && my >= a.y && my <= a.y + a.height) {
         this.cyclePyrometerNode(0);
       } else if (mx >= b.x && mx <= b.x + b.width && my >= b.y && my <= b.y + b.height) {
@@ -152,6 +158,11 @@
         mx >= c.x && mx <= c.x + c.width && my >= c.y && my <= c.y + c.height
       ) {
         this.cyclePyrometerNode(2);
+      } else if (
+        this.pyrometer.activeNodes >= 4 &&
+        mx >= d.x && mx <= d.x + d.width && my >= d.y && my <= d.y + d.height
+      ) {
+        this.cyclePyrometerNode(3);
       }
     }
 
@@ -165,8 +176,10 @@
         this.pyrometer.nodeA = (this.pyrometer.nodeA + 1) % len;
       } else if (nodeIndex === 1) {
         this.pyrometer.nodeB = (this.pyrometer.nodeB + 1) % len;
-      } else {
+      } else if (nodeIndex === 2) {
         this.pyrometer.nodeC = (this.pyrometer.nodeC + 1) % len;
+      } else {
+        this.pyrometer.nodeD = (this.pyrometer.nodeD + 1) % len;
       }
       if (!wasMatched && this.isFilamentMatched()) {
         const a = this.pyrometer.nodeARect;
@@ -197,13 +210,16 @@
     }
 
     isFilamentMatched() {
-      const ab =
+      let ok =
         this.pyrometer.nodeA === this.pyrometer.targetColor &&
         this.pyrometer.nodeB === this.pyrometer.targetColor;
       if (this.pyrometer.activeNodes >= 3) {
-        return ab && this.pyrometer.nodeC === this.pyrometer.targetColor;
+        ok = ok && this.pyrometer.nodeC === this.pyrometer.targetColor;
       }
-      return ab;
+      if (this.pyrometer.activeNodes >= 4) {
+        ok = ok && this.pyrometer.nodeD === this.pyrometer.targetColor;
+      }
+      return ok;
     }
 
     _syncHUD() {
@@ -315,6 +331,7 @@
       if (this.input.isNodeAPressed()) this.cyclePyrometerNode(0);
       if (this.input.isNodeBPressed()) this.cyclePyrometerNode(1);
       if (this.pyrometer.activeNodes >= 3 && this.input.isNodeCPressed()) this.cyclePyrometerNode(2);
+      if (this.pyrometer.activeNodes >= 4 && this.input.isNodeDPressed()) this.cyclePyrometerNode(3);
       if (this.tutorialStep === 0 && (this.input.isLeft() || this.input.isRight() || this.input.isJumpPressed())) {
         this.tutorialStep = 1;
       }
@@ -377,8 +394,12 @@
       p.vy += this.gravity * dt;
       if (p.vy > 900) p.vy = 900;
 
+      // Strong wind gusts (Level 3)
+      const windStrength = this.levels[this.levelIndex].windStrength || 0;
+      const windForce = windStrength ? Math.sin(this.elapsedTime * 0.8) * windStrength : 0;
+
       // Move & resolve collisions
-      p.x += p.vx * dt;
+      p.x += (p.vx + windForce) * dt;
       if (p.x < 0) p.x = 0;
       if (p.x + p.width > this.canvas.width) p.x = this.canvas.width - p.width;
       global.Collision.resolveHorizontal(p, this.platforms);
@@ -418,7 +439,26 @@
         !lvl.zones || this.regulatedZoneIndex >= lvl.zones.length || this.isFilamentMatched();
       const allCollected = this.coins.every((c) => c.collected);
       const allCoresIntact = this.cores.every((c) => c.health > 0);
-      const portalUnlocked = allCollected && allZonesRegulated && allCoresIntact;
+      // Central kiln stabilizer activation (Level 3)
+      if (
+        this.stabilizer &&
+        !this.stabilizer.activated &&
+        allZonesRegulated &&
+        allCoresIntact &&
+        global.Collision.rectsOverlap(p, this.stabilizer)
+      ) {
+        this.stabilizer.activated = true;
+        this.sound.playMatch();
+        this._spawnParticles(
+          this.stabilizer.x + this.stabilizer.width / 2,
+          this.stabilizer.y + this.stabilizer.height / 2,
+          "#38bdf8",
+          18
+        );
+      }
+
+      const stabilizerReady = !this.stabilizer || this.stabilizer.activated;
+      const portalUnlocked = allCollected && allZonesRegulated && allCoresIntact && stabilizerReady;
       if (portalUnlocked && global.Collision.rectsOverlap(p, this.goal)) {
         this.score += 250;
         if (this.levelIndex + 1 < this.levels.length) {
@@ -522,6 +562,7 @@
         coins: this.coins,
         cores: this.cores,
         cracks: this.cracks,
+        stabilizer: this.stabilizer,
         goal: this.goal,
         particles: this.particles,
         pyrometer: this.pyrometer,

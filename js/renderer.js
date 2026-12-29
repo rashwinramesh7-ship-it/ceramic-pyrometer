@@ -296,6 +296,19 @@
       }
     }
 
+    drawStabilizer(stabilizer, time) {
+      if (!stabilizer) return;
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.fillStyle = stabilizer.activated ? "#38bdf8" : "#475569";
+      ctx.shadowColor = stabilizer.activated ? "#38bdf8" : "#fb923c";
+      ctx.shadowBlur = stabilizer.activated ? 18 : 8 + Math.sin(time * 5) * 3;
+      ctx.fillRect(stabilizer.x, stabilizer.y, stabilizer.width, stabilizer.height);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(stabilizer.x + 8, stabilizer.y + 8, stabilizer.width - 16, stabilizer.height - 16);
+      ctx.restore();
+    }
+
     drawGoal(goal, unlocked, time) {
       const ctx = this.ctx;
       ctx.save();
@@ -376,10 +389,12 @@
       const matched =
         pyrometer.nodeA === pyrometer.targetColor &&
         pyrometer.nodeB === pyrometer.targetColor &&
-        (pyrometer.activeNodes < 3 || pyrometer.nodeC === pyrometer.targetColor);
+        (pyrometer.activeNodes < 3 || pyrometer.nodeC === pyrometer.targetColor) &&
+        (pyrometer.activeNodes < 4 || pyrometer.nodeD === pyrometer.targetColor);
       const a = pyrometer.nodeARect;
       const b = pyrometer.nodeBRect;
       const c = pyrometer.nodeCRect;
+      const d = pyrometer.nodeDRect;
       const targetHex = pyrometer.colors[pyrometer.targetColor];
       const targetName = pyrometer.colorNames[pyrometer.targetColor];
 
@@ -417,6 +432,9 @@
       ];
       if (pyrometer.activeNodes >= 3) {
         nodes.push({ rect: c, color: pyrometer.colors[pyrometer.nodeC], label: "3/R" });
+      }
+      if (pyrometer.activeNodes >= 4) {
+        nodes.push({ rect: d, color: pyrometer.colors[pyrometer.nodeD], label: "4/F" });
       }
 
       for (const n of nodes) {
@@ -477,6 +495,7 @@
       this.drawCracks(state.cracks, state.elapsedTime);
       this.drawHazards(state.hazards);
       this.drawGoal(state.goal, state.allCoinsCollected, state.elapsedTime);
+      this.drawStabilizer(state.stabilizer, state.elapsedTime);
       this.drawCores(state.cores);
       this.drawCoins(state.coins, state.elapsedTime);
       this.drawPlayer(state.player);

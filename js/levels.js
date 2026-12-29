@@ -71,9 +71,18 @@
       ]
     },
     {
-      name: "Level 3: Neon Gauntlet",
+      name: "Level 3: Final Kiln Challenge",
       spawn: { x: 50, y: 420 },
       goal: { x: 820, y: 80, width: 36, height: 50 },
+      pyrometerNodes: 4,
+      windStrength: 140,
+      stabilizer: { x: 455, y: 190, width: 32, height: 40 },
+      zones: [
+        { name: "Pre-Heat Zone", xMax: 225, base: 850, regulated: 900 },
+        { name: "Bisque Zone", xMax: 450, base: 980, regulated: 920 },
+        { name: "Glaze Zone", xMax: 675, base: 1080, regulated: 940 },
+        { name: "Sintering Zone", xMax: 900, base: 1180, regulated: 945 }
+      ],
       platforms: [
         { x: 0, y: 500, width: 160, height: 40 },
         { x: 230, y: 440, width: 100, height: 20 },
@@ -99,7 +108,12 @@
       ],
       cores: [
         { x: 270, y: 412, width: 22, height: 28, health: 100 },
-        { x: 465, y: 202, width: 22, height: 28, health: 100 }
+        { x: 465, y: 202, width: 22, height: 28, health: 100 },
+        { x: 750, y: 102, width: 22, height: 28, health: 100 }
+      ],
+      cracks: [
+        { x: 235, y: 436, width: 20, maxWidth: 90, speed: 12 },
+        { x: 425, y: 226, width: 20, maxWidth: 100, speed: 14 }
       ]
     }
   ];
