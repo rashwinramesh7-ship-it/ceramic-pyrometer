@@ -29,6 +29,7 @@
       this.platforms = [];
       this.hazards = [];
       this.coins = [];
+      this.cores = [];
       this.goal = null;
       this.particles = [];
 
@@ -84,6 +85,7 @@
       this.platforms = lvl.platforms.map((p) => ({ ...p }));
       this.hazards = lvl.hazards.map((h) => ({ ...h }));
       this.coins = lvl.coins.map((c) => ({ ...c, collected: false }));
+      this.cores = (lvl.cores || []).map((c) => ({ ...c, maxHealth: 100 }));
       this.goal = { ...lvl.goal };
       this.particles = [];
 
@@ -363,6 +365,17 @@
         }
       }
 
+      // Update fragile ceramic cores: melt if temperature exceeds safe limit
+      const safeLimit = 950;
+      if (this.currentZoneTemp > safeLimit && this.cores.length > 0) {
+        const excess = this.currentZoneTemp - safeLimit;
+        const meltRate = 2 + excess * 0.04;
+        for (const core of this.cores) {
+          if (core.health > 0) {
+            core.health = Math.max(0, core.health - meltRate * dt);
+          }
+        }
+      }
       // Update particles
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const pt = this.particles[i];
@@ -383,6 +396,7 @@
         platforms: this.platforms,
         hazards: this.hazards,
         coins: this.coins,
+        cores: this.cores,
         goal: this.goal,
         particles: this.particles,
         pyrometer: this.pyrometer,

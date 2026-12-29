@@ -21,6 +21,10 @@
         { x: 465, y: 305, radius: 10 },
         { x: 675, y: 225, radius: 10 },
         { x: 830, y: 465, radius: 10 }
+      ],
+      cores: [
+        { x: 240, y: 392, width: 22, height: 28, health: 100 },
+        { x: 660, y: 232, width: 22, height: 28, health: 100 }
       ]
     },
     {
@@ -45,6 +49,10 @@
         { x: 325, y: 235, radius: 10 },
         { x: 580, y: 155, radius: 10 },
         { x: 750, y: 105, radius: 10 }
+      ],
+      cores: [
+        { x: 330, y: 402, width: 22, height: 28, health: 100 },
+        { x: 520, y: 162, width: 22, height: 28, health: 100 }
       ]
     },
     {
@@ -73,6 +81,10 @@
         { x: 475, y: 195, radius: 10 },
         { x: 265, y: 125, radius: 10 },
         { x: 760, y: 95, radius: 10 }
+      ],
+      cores: [
+        { x: 270, y: 412, width: 22, height: 28, health: 100 },
+        { x: 465, y: 202, width: 22, height: 28, health: 100 }
       ]
     }
   ];

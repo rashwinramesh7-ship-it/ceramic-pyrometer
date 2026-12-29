@@ -248,6 +248,31 @@
       }
     }
 
+    drawCores(cores) {
+      if (!cores) return;
+      const ctx = this.ctx;
+      for (const core of cores) {
+        const ratio = Math.max(0, core.health / core.maxHealth);
+        const meltHeight = Math.max(6, core.height * ratio);
+        const meltY = core.y + (core.height - meltHeight);
+
+        ctx.save();
+        // Ceramic core body (shifts from cool cyan-ceramic to molten red-orange)
+        ctx.fillStyle = ratio > 0.5 ? "#e2e8f0" : ratio > 0.25 ? "#fb923c" : "#ef4444";
+        ctx.shadowColor = ratio > 0.5 ? "#38bdf8" : "#ef4444";
+        ctx.shadowBlur = 8;
+        ctx.fillRect(core.x, meltY, core.width, meltHeight);
+
+        // Mini health bar above core
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#1c120e";
+        ctx.fillRect(core.x - 2, core.y - 10, core.width + 4, 5);
+        ctx.fillStyle = ratio > 0.5 ? "#4ade80" : ratio > 0.25 ? "#facc15" : "#ef4444";
+        ctx.fillRect(core.x - 1, core.y - 9, (core.width + 2) * ratio, 3);
+        ctx.restore();
+      }
+    }
+
     drawGoal(goal, unlocked, time) {
       const ctx = this.ctx;
       ctx.save();
@@ -397,6 +422,7 @@
       this.drawPlatforms(state.platforms);
       this.drawHazards(state.hazards);
       this.drawGoal(state.goal, state.allCoinsCollected, state.elapsedTime);
+      this.drawCores(state.cores);
       this.drawCoins(state.coins, state.elapsedTime);
       this.drawPlayer(state.player);
       this.drawParticles(state.particles);
