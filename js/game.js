@@ -86,12 +86,22 @@
 
     _syncHUD() {
       const coinsCollected = this.coins.filter((c) => c.collected).length;
+      const totalCoins = this.coins.length || 1;
+      const progressPct = Math.round((coinsCollected / totalCoins) * 100);
+      const zones = ["Bisque Zone", "Glaze Zone", "Sintering Zone"];
+      const baseTemp = 820 + this.levelIndex * 140;
+      const tempJitter = Math.sin(this.elapsedTime * 2) * 8;
+      const windVal = Math.round(Math.sin(this.elapsedTime * 0.8) * 12);
+      const windText = windVal === 0 ? "Calm" : `${windVal > 0 ? "→" : "←"} ${Math.abs(windVal)} km/h`;
+
       this.ui.updateHUD({
-        level: `${this.levelIndex + 1} / ${this.levels.length}`,
-        coinsCollected,
-        totalCoins: this.coins.length,
-        score: this.score,
-        lives: this.lives
+        temperature: baseTemp + tempJitter,
+        lives: this.lives,
+        maxLives: 3,
+        zone: zones[this.levelIndex] || `Zone ${this.levelIndex + 1}`,
+        filamentMatched: coinsCollected === totalCoins,
+        windText,
+        progressPct
       });
     }
 
@@ -167,6 +177,7 @@
       }
 
       this.elapsedTime += dt;
+      this._syncHUD();
       const p = this.player;
 
       // Smooth horizontal movement with acceleration & deceleration

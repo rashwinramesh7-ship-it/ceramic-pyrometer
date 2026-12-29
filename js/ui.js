@@ -2,10 +2,13 @@
 (function (global) {
   class UIManager {
     constructor() {
-      this.hudLevel = document.getElementById("hud-level");
-      this.hudCoins = document.getElementById("hud-coins");
-      this.hudScore = document.getElementById("hud-score");
+      this.hudTemp = document.getElementById("hud-temp");
+      this.hudCoreFill = document.getElementById("hud-core-fill");
       this.hudLives = document.getElementById("hud-lives");
+      this.hudZone = document.getElementById("hud-zone");
+      this.hudFilament = document.getElementById("hud-filament");
+      this.hudWind = document.getElementById("hud-wind");
+      this.hudProgress = document.getElementById("hud-progress");
 
       this.overlay = document.getElementById("overlay");
       this.overlayTitle = document.getElementById("overlay-title");
@@ -68,11 +71,17 @@
       });
     }
 
-    updateHUD({ level, coinsCollected, totalCoins, score, lives }) {
-      this.hudLevel.textContent = level;
-      this.hudCoins.textContent = `${coinsCollected} / ${totalCoins}`;
-      this.hudScore.textContent = score;
-      this.hudLives.textContent = lives;
+    updateHUD({ temperature, lives, maxLives, zone, filamentMatched, windText, progressPct }) {
+      this.hudTemp.textContent = `${Math.round(temperature)}°C`;
+      this.hudLives.textContent = `${lives}/${maxLives}`;
+      this.hudCoreFill.style.width = `${Math.max(0, (lives / maxLives) * 100)}%`;
+      this.hudZone.textContent = zone;
+
+      this.hudFilament.textContent = filamentMatched ? "MATCHED" : "CALIBRATING";
+      this.hudFilament.className = `badge ${filamentMatched ? "badge-ok" : "badge-warn"}`;
+
+      this.hudWind.textContent = windText;
+      this.hudProgress.textContent = `${progressPct}%`;
     }
 
     showMainMenu({ onPlay }) {

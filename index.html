@@ -9,10 +9,16 @@
 <body>
   <div id="game-wrapper">
     <header id="hud">
-      <div class="hud-item">Level: <span id="hud-level">1</span></div>
-      <div class="hud-item">Coins: <span id="hud-coins">0 / 0</span></div>
-      <div class="hud-item">Score: <span id="hud-score">0</span></div>
-      <div class="hud-item">Lives: <span id="hud-lives">3</span></div>
+      <div class="hud-item">Temp: <span id="hud-temp">840°C</span></div>
+      <div class="hud-item">
+        Core:
+        <span class="health-bar"><span id="hud-core-fill" class="health-fill"></span></span>
+        <span id="hud-lives">3/3</span>
+      </div>
+      <div class="hud-item">Zone: <span id="hud-zone">Bisque</span></div>
+      <div class="hud-item">Filament: <span id="hud-filament" class="badge badge-ok">MATCHED</span></div>
+      <div class="hud-item">Wind: <span id="hud-wind">Calm</span></div>
+      <div class="hud-item">Progress: <span id="hud-progress">0%</span></div>
     </header>
 
     <div id="canvas-container">
