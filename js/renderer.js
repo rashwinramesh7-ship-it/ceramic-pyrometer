@@ -1,4 +1,4 @@
-// HTML5 Canvas 2D rendering module
+// HTML5 Canvas 2D rendering module — Pottery Kiln Chamber
 (function (global) {
   class Renderer {
     constructor(canvas) {
@@ -6,45 +6,208 @@
       this.ctx = canvas.getContext("2d");
       this.width = canvas.width;
       this.height = canvas.height;
+
+      // Pre-generate ambient floating embers for the kiln chamber
+      this.embers = Array.from({ length: 36 }, (_, i) => ({
+        x: (i * 97) % this.width,
+        y: (i * 53) % this.height,
+        speedY: 18 + (i % 5) * 8,
+        drift: 0.6 + (i % 4) * 0.35,
+        size: 1.5 + (i % 3) * 1.1,
+        phase: i * 0.7
+      }));
+
+      // Decorative pottery pieces resting on background shelves
+      this.potteryShelves = [
+        {
+          x: 70,
+          y: 165,
+          width: 130,
+          pots: [
+            { offset: 18, w: 22, h: 28, color: "#c26d4a", type: "vase" },
+            { offset: 56, w: 26, h: 18, color: "#d99b66", type: "bowl" },
+            { offset: 94, w: 20, h: 32, color: "#9e4f34", type: "jug" }
+          ]
+        },
+        {
+          x: 690,
+          y: 315,
+          width: 140,
+          pots: [
+            { offset: 20, w: 24, h: 30, color: "#b85d3b", type: "vase" },
+            { offset: 62, w: 28, h: 20, color: "#e0a96d", type: "bowl" },
+            { offset: 102, w: 18, h: 26, color: "#8c432b", type: "jug" }
+          ]
+        }
+      ];
     }
 
-    clear() {
+    clear(time = 0) {
       const ctx = this.ctx;
-      ctx.fillStyle = "#0f172a";
+
+      // Deep warm kiln chamber backdrop
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, this.height);
+      bgGrad.addColorStop(0, "#140b08");
+      bgGrad.addColorStop(0.55, "#21110c");
+      bgGrad.addColorStop(1, "#2d140c");
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, this.width, this.height);
 
-      // Subtle background grid
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
+      this._drawCeramicWalls(ctx);
+      this._drawFurnaceLights(ctx, time);
+      this._drawPotteryShelves(ctx);
+    }
+
+    _drawCeramicWalls(ctx) {
+      // Refractory ceramic brick pattern
+      const brickW = 60;
+      const brickH = 30;
+      ctx.strokeStyle = "rgba(92, 52, 34, 0.35)";
       ctx.lineWidth = 1;
-      const gridSize = 45;
-      for (let x = 0; x <= this.width; x += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, this.height);
-        ctx.stroke();
+
+      for (let row = 0; row * brickH < this.height; row++) {
+        const y = row * brickH;
+        const offset = (row % 2) * (brickW / 2);
+        for (let x = -offset; x < this.width; x += brickW) {
+          ctx.fillStyle =
+            (row + Math.floor(x / brickW)) % 3 === 0
+              ? "rgba(68, 36, 24, 0.25)"
+              : "rgba(48, 25, 16, 0.2)";
+          ctx.fillRect(x + 1, y + 1, brickW - 2, brickH - 2);
+          ctx.strokeRect(x, y, brickW, brickH);
+        }
       }
-      for (let y = 0; y <= this.height; y += gridSize) {
+
+      // Arched kiln ceiling frame
+      ctx.save();
+      ctx.strokeStyle = "#4a281a";
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.moveTo(0, 90);
+      ctx.quadraticCurveTo(this.width / 2, -35, this.width, 90);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    _drawFurnaceLights(ctx, time) {
+      const vents = [
+        { x: 160, y: 420, r: 120 },
+        { x: 450, y: 450, r: 150 },
+        { x: 740, y: 420, r: 120 }
+      ];
+
+      for (let i = 0; i < vents.length; i++) {
+        const v = vents[i];
+        const flicker = 0.85 + Math.sin(time * 6 + i * 2.1) * 0.15;
+        const radius = v.r * flicker;
+
+        const grad = ctx.createRadialGradient(v.x, v.y, 8, v.x, v.y, radius);
+        grad.addColorStop(0, "rgba(255, 180, 70, 0.38)");
+        grad.addColorStop(0.45, "rgba(234, 88, 12, 0.18)");
+        grad.addColorStop(1, "rgba(234, 88, 12, 0)");
+
+        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(this.width, y);
-        ctx.stroke();
+        ctx.arc(v.x, v.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Furnace grate vent
+        ctx.fillStyle = "#1a0d08";
+        ctx.fillRect(v.x - 22, v.y - 10, 44, 20);
+        ctx.fillStyle = `rgba(251, 146, 60, ${0.65 * flicker})`;
+        for (let g = -14; g <= 14; g += 7) {
+          ctx.fillRect(v.x + g - 1, v.y - 7, 3, 14);
+        }
       }
+    }
+
+    _drawPotteryShelves(ctx) {
+      for (const shelf of this.potteryShelves) {
+        // Shelf plank
+        ctx.fillStyle = "#3d2216";
+        ctx.fillRect(shelf.x, shelf.y, shelf.width, 8);
+        ctx.fillStyle = "#6b3e29";
+        ctx.fillRect(shelf.x, shelf.y, shelf.width, 2);
+
+        // Pottery pieces
+        for (const pot of shelf.pots) {
+          const px = shelf.x + pot.offset;
+          const py = shelf.y - pot.h;
+          ctx.fillStyle = pot.color;
+
+          if (pot.type === "bowl") {
+            ctx.beginPath();
+            ctx.arc(px + pot.w / 2, shelf.y - pot.h + 4, pot.w / 2, 0, Math.PI);
+            ctx.fill();
+          } else {
+            // Vase or jug silhouette
+            ctx.beginPath();
+            ctx.roundRect(px + 2, py + 6, pot.w - 4, pot.h - 6, 6);
+            ctx.fill();
+            // Neck
+            ctx.fillRect(px + pot.w * 0.28, py, pot.w * 0.44, 8);
+          }
+
+          // Subtle ceramic glaze highlight
+          ctx.fillStyle = "rgba(255, 237, 213, 0.22)";
+          ctx.fillRect(px + 5, py + 8, 3, Math.max(4, pot.h - 14));
+        }
+      }
+    }
+
+    _drawEmbers(ctx, time) {
+      for (const e of this.embers) {
+        const y = ((e.y - time * e.speedY) % this.height + this.height) % this.height;
+        const x = e.x + Math.sin(time * e.drift + e.phase) * 14;
+        const alpha = 0.45 + 0.45 * Math.sin(time * 4 + e.phase);
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.15, alpha);
+        ctx.fillStyle = "#fb923c";
+        ctx.shadowColor = "#f97316";
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(x, y, e.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    _drawAtmosphericVignette(ctx) {
+      const vig = ctx.createRadialGradient(
+        this.width / 2,
+        this.height / 2,
+        this.width * 0.28,
+        this.width / 2,
+        this.height / 2,
+        this.width * 0.72
+      );
+      vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+      vig.addColorStop(1, "rgba(10, 4, 2, 0.55)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, this.width, this.height);
     }
 
     drawPlatforms(platforms) {
       const ctx = this.ctx;
       for (const plat of platforms) {
-        ctx.fillStyle = "#1e293b";
+        // Kiln shelf / ceramic slab
+        ctx.fillStyle = "#3b2318";
         ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
 
-        ctx.fillStyle = "#38bdf8";
+        // Warm glazed top edge
+        ctx.fillStyle = "#ea580c";
         ctx.fillRect(plat.x, plat.y, plat.width, 4);
+
+        ctx.strokeStyle = "rgba(251, 146, 60, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(plat.x, plat.y, plat.width, plat.height);
       }
     }
 
     drawHazards(hazards) {
       const ctx = this.ctx;
-      ctx.fillStyle = "#f43f5e";
+      ctx.fillStyle = "#ef4444";
       for (const haz of hazards) {
         const spikeWidth = 16;
         const count = Math.max(1, Math.floor(haz.width / spikeWidth));
@@ -73,8 +236,8 @@
         ctx.beginPath();
         ctx.arc(coin.x, cy, coin.radius, 0, Math.PI * 2);
         ctx.fillStyle = "#facc15";
-        ctx.shadowColor = "#facc15";
-        ctx.shadowBlur = 10;
+        ctx.shadowColor = "#f59e0b";
+        ctx.shadowBlur = 12;
         ctx.fill();
 
         ctx.beginPath();
@@ -89,13 +252,13 @@
       const ctx = this.ctx;
       ctx.save();
       const pulse = Math.sin(time * 5) * 4;
-      ctx.fillStyle = unlocked ? "#22c55e" : "#475569";
+      ctx.fillStyle = unlocked ? "#22c55e" : "#57534e";
       ctx.shadowColor = unlocked ? "#22c55e" : "transparent";
       ctx.shadowBlur = unlocked ? 16 + pulse : 0;
 
       ctx.fillRect(goal.x, goal.y, goal.width, goal.height);
 
-      ctx.fillStyle = unlocked ? "#bbf7d0" : "#94a3b8";
+      ctx.fillStyle = unlocked ? "#bbf7d0" : "#a8a29e";
       ctx.fillRect(goal.x + 8, goal.y + 8, goal.width - 16, goal.height - 16);
       ctx.restore();
     }
@@ -105,7 +268,7 @@
       ctx.save();
       ctx.fillStyle = "#38bdf8";
       ctx.shadowColor = "#38bdf8";
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 12;
       ctx.fillRect(player.x, player.y, player.width, player.height);
 
       // Eyes
@@ -129,13 +292,15 @@
     }
 
     render(state) {
-      this.clear();
+      this.clear(state.elapsedTime);
       this.drawPlatforms(state.platforms);
       this.drawHazards(state.hazards);
       this.drawGoal(state.goal, state.allCoinsCollected, state.elapsedTime);
       this.drawCoins(state.coins, state.elapsedTime);
       this.drawPlayer(state.player);
       this.drawParticles(state.particles);
+      this._drawEmbers(this.ctx, state.elapsedTime);
+      this._drawAtmosphericVignette(this.ctx);
     }
   }
 
